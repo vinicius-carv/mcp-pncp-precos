@@ -1,0 +1,50 @@
+{
+  "name": "@vinicius-carv/mcp-pncp-precos",
+  "version": "0.1.0",
+  "description": "MCP server for reference prices of common goods in Brazilian public purchases (PNCP, Lei 14.133)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vinicius-carv/mcp-pncp-precos.git"
+  },
+  "homepage": "https://github.com/vinicius-carv/mcp-pncp-precos#readme",
+  "bugs": {
+    "url": "https://github.com/vinicius-carv/mcp-pncp-precos/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "brasil",
+    "brazil",
+    "pncp",
+    "licitacao",
+    "compras-publicas",
+    "pesquisa-de-precos",
+    "lei-14133"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "mcp-pncp-precos": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc",
+    "test": "npm run build && vitest run",
+    "test:live": "vitest run --config vitest.live.config.ts",
+    "prepublishOnly": "npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

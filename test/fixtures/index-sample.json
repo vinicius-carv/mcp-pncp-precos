@@ -1,0 +1,92 @@
+[
+ {
+  "id": "1ba499b650",
+  "name": "caneta esferografica caracteristicas adicionais conforme modelo cor tinta azul material plastico resistente material ponta touch tipo escrita media",
+  "display_name": "Caneta esferográfica · azul · média",
+  "synonyms": [],
+  "category": "escritorio",
+  "median": 0.75,
+  "n": 813,
+  "uncertain": false
+ },
+ {
+  "id": "acd2bd344c",
+  "name": "caneta esferografica",
+  "display_name": "Caneta esferográfica",
+  "synonyms": [],
+  "category": "escritorio",
+  "median": 0.7392,
+  "n": 1007,
+  "uncertain": true
+ },
+ {
+  "id": "8e48f329cc",
+  "name": "caneta esferografica material acrilico transparente quantidade cargas 1 unidade material ponta esfera de tungstenio tipo escrita fina cor tinta preta caracteristicas adicionais corpo sextavado e tampa ventidada",
+  "display_name": "Caneta esferográfica · preto · fina",
+  "synonyms": [],
+  "category": "escritorio",
+  "median": 0.634,
+  "n": 304,
+  "uncertain": false
+ },
+ {
+  "id": "dfeca835cb",
+  "name": "caneta esferografica material plastico reciclado quantidade cargas 1 unidade material ponta aco inoxidavel com esfera de tungstenio tipo escrita media cor tinta vermelha caracteristicas adicionais 1,0 mm tinta oleo grip emborrachado retratil",
+  "display_name": "Caneta esferográfica · vermelho · média",
+  "synonyms": [],
+  "category": "escritorio",
+  "median": 0.5589999999999999,
+  "n": 249,
+  "uncertain": false
+ },
+ {
+  "id": "015eb2b04d",
+  "name": "caneta esferografica material termoplastico quantidade cargas 1 material ponta latao com esfera de tungstenio tipo escrita fina cor tinta azul caracteristicas adicionais corpo sextavado com respiro tampa removivel venti",
+  "display_name": "Caneta esferográfica · azul · fina",
+  "synonyms": [],
+  "category": "escritorio",
+  "median": 0.65,
+  "n": 367,
+  "uncertain": false
+ },
+ {
+  "id": "ce26390508",
+  "name": "caneta esferografica material plastico quantidade cargas 1 unidade materialponta aco inoxidavel com esfera de tungstenio tipo escrita media cor tintaazul",
+  "display_name": "Caneta esferográfica · média",
+  "synonyms": [],
+  "category": "escritorio",
+  "median": 2.9,
+  "n": 49,
+  "uncertain": false
+ },
+ {
+  "id": "fbd44714a7",
+  "name": "cafe",
+  "display_name": "Café",
+  "synonyms": [],
+  "category": "copa",
+  "median": 49.56,
+  "n": 477,
+  "uncertain": false
+ },
+ {
+  "id": "5616384a02",
+  "name": "cafe apresentacao torrado moido intensidade media tipo tradicional empacotamento vacuo prazo validade minimo 12 meses",
+  "display_name": "Café · moído",
+  "synonyms": [],
+  "category": "copa",
+  "median": 51.88,
+  "n": 1366,
+  "uncertain": false
+ },
+ {
+  "id": "00dcd8a9e6",
+  "name": "fita adesiva material espuma tipo dupla face largura 24 mm comprimento 1,5 m caracteristicas adicionais alta resistencia a variacoes climaticas",
+  "display_name": "Fita adesiva · 1 + 24 · dupla face",
+  "synonyms": [],
+  "category": "escritorio",
+  "median": 15.15,
+  "n": 24,
+  "uncertain": false
+ }
+]
