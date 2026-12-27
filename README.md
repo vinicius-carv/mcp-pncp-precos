@@ -89,11 +89,11 @@ node dist/index.js   # stdio server; point your MCP client at this command
 
 ## How it works
 
-There is no database or API behind the site: a batch pipeline ([pncp-price-check](https://github.com/vinicius-carv/pncp-price-check)) builds static JSON about once a week. This server reads the same files (`data/index.json`, `data/groups/<id>.json`, `data/meta.json`) and applies the same search and statistics as the site, so its numbers match what the site shows. With `since`, only the tool's numbers are filtered: the linked page always shows the full period.
+There is no database or API behind the site: a batch pipeline ([pncp-price-check](https://github.com/vinicius-carv/pncp-price-check)) builds static JSON periodically. This server reads the same files (`data/index.json`, `data/groups/<id>.json`, `data/meta.json`) and applies the same search and statistics as the site, so its numbers match what the site shows. With `since`, only the tool's numbers are filtered: the linked page always shows the full period.
 
 - **Statistics:** Tukey fences (1.5 × IQR) on log prices flag outliers; median and P25–P75 come from the remaining prices (linear quantiles). At least 3 purchases are needed. The method is explained in [Como calculamos](https://pncp.vinicius-carv.com.br/como-calculamos.html).
 - **HTTP:** 10 s timeout, up to 2 retries with backoff on network errors, 429 and 5xx, and requests serialized per host.
-- **In-memory cache:** 1 h (the data changes weekly). Errors are never cached.
+- **In-memory cache:** 1 h (the data is refreshed periodically). Errors are never cached.
 - Inputs are validated before any network call (10-character hex id, the 27 UF codes, enums).
 
 Set `PNCP_PRECOS_BASE_URL` to read from another copy of the site (for example `python -m http.server 8000 -d site` in pncp-price-check).

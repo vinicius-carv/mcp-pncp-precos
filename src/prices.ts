@@ -9,7 +9,7 @@ export const UFS: readonly string[] = [
   "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO",
 ];
 const UNITS: Record<string, string> = { un: "unidade", kg: "kg", l: "litro" };
-// The data is rebuilt about once a week; an hour keeps a long session fresh enough.
+// The data is rebuilt periodically; an hour keeps a long session fresh enough.
 const TTL = 3_600_000;
 
 export class InvalidInput extends Error {
