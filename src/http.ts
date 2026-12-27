@@ -53,6 +53,11 @@ export function createHttp(deps: HttpDeps = {}) {
     if (cache.size > MAX_CACHE) cache.delete(cache.keys().next().value!);
   }
 
+  const cached = (url: string) => {
+    const hit = cache.get(url);
+    return hit && hit.expires > now() ? hit.result : undefined;
+  };
+
   async function attemptLoop(url: string, o: Required<Omit<GetOptions, "validate">>): Promise<HttpResult> {
     const host = new URL(url).host;
     for (let attempt = 0; ; attempt++) {
@@ -94,18 +99,23 @@ export function createHttp(deps: HttpDeps = {}) {
         retries: 2,
         ...rest,
       };
-      const hit = cache.get(url);
-      if (hit && hit.expires > now()) return hit.result;
+      const hit = cached(url);
+      if (hit) return hit;
 
       // Serialize per host; the chain never rejects so one failure doesn't block the next.
       const host = new URL(url).host;
-      const run = (queues.get(host) ?? Promise.resolve()).then(() => attemptLoop(url, o));
+      const run = (queues.get(host) ?? Promise.resolve()).then(async () => {
+        // Checked again: a request ahead in the queue may have fetched this URL.
+        const hit = cached(url);
+        if (hit) return hit;
+        const result = await attemptLoop(url, o);
+        if (result.status === 404 || (result.status >= 200 && result.status < 300)) validate?.(result);
+        if (result.status === 404) remember(url, o.notFoundTtlMs, result);
+        else if (result.status >= 200 && result.status < 300) remember(url, o.ttlMs, result);
+        return result;
+      });
       queues.set(host, run.catch(() => {}));
-      const result = await run;
-      if (result.status === 404 || (result.status >= 200 && result.status < 300)) validate?.(result);
-      if (result.status === 404) remember(url, o.notFoundTtlMs, result);
-      else if (result.status >= 200 && result.status < 300) remember(url, o.ttlMs, result);
-      return result;
+      return run;
     },
   };
 }

@@ -112,6 +112,16 @@ describe("itemPrices", () => {
     const r = await itemPrices(setup().http, "00dcd8a9e6", { since: "2026-10-01" });
     expect(r.found && r.brasil).toMatchObject({ enough_data: false, purchases_found: 2 });
   });
+  it("says whether a too-short list was cut", async () => {
+    const { http } = setup();
+    const few = async (o: { max_purchases?: number; offset?: number }) => {
+      const r = await itemPrices(http, "00dcd8a9e6", { since: "2026-10-01", ...o });
+      return r.found ? r.brasil : undefined;
+    };
+    expect(await few({ max_purchases: 1 })).toMatchObject({ enough_data: false, purchases_truncated: true });
+    expect(await few({ max_purchases: 1, offset: 1 })).toMatchObject({ purchases_truncated: false });
+    expect(await few({})).toMatchObject({ purchases_truncated: false });
+  });
   it("pages cover every purchase once", async () => {
     const { http } = setup();
     const page = async (offset: number) => {

@@ -101,7 +101,7 @@ Set `PNCP_PRECOS_BASE_URL` to read from another copy of the site (for example `p
 ## Limitations
 
 - Common goods only (office supplies, cleaning products, IT peripherals); no services, no specialised items.
-- Data can be up to a week old, and recent results keep arriving for weeks after inclusion.
+- Data is refreshed periodically (`dataset_info` gives the date it was generated and the period it covers; `item_prices` gives `date_from` and `date_to` when there is enough data), and recent results keep arriving for weeks after inclusion.
 - Groups can be wrong or mix different items (`uncertain_grouping` flags the doubtful ones). Always check the listed purchases before using a price.
 - This is not legal advice and does not replace the buyer's own price research.
 

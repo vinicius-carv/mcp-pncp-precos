@@ -156,7 +156,7 @@ function summary(rows: Purchase[], cmp: Cmp, withPurchases: boolean, max: number
       enough_data: false as const,
       purchases_found: rows.length,
       note: "needs at least 3 purchases after removing outliers",
-      ...(withPurchases && { purchases: list(rows) }),
+      ...(withPurchases && { purchases: list(rows), purchases_truncated: rows.length > offset + max }),
     };
   }
   const out = new Set(s.outliers);
