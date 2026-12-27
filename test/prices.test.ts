@@ -125,6 +125,17 @@ describe("itemPrices", () => {
     const all = await itemPrices(http, "00dcd8a9e6");
     expect(pages.flatMap((p) => p.purchases!)).toEqual(all.found && all.brasil.enough_data && all.brasil.purchases);
   });
+  it("since includes purchases made on that day", async () => {
+    const r = await itemPrices(setup().http, "00dcd8a9e6", { since: "2026-10-06" });
+    expect(r.found && r.brasil).toMatchObject({ enough_data: false, purchases_found: 2 });
+  });
+  it("offset also pages the outliers", async () => {
+    const { http } = setup();
+    const first = await itemPrices(http, "00dcd8a9e6", { max_purchases: 1 });
+    expect(first.found && first.brasil).toMatchObject({ outside_range: [expect.anything()], outside_range_truncated: false });
+    const next = await itemPrices(http, "00dcd8a9e6", { max_purchases: 1, offset: 1 });
+    expect(next.found && next.brasil).toMatchObject({ outside_range: [], outside_range_truncated: false });
+  });
   it("omits original-price fields when the data has none", async () => {
     const r = await itemPrices(setup().http, "00dcd8a9e6");
     expect(r.found && r.brasil.enough_data && "orig_price" in r.brasil.purchases![0]!).toBe(false);

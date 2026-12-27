@@ -89,7 +89,7 @@ node dist/index.js   # stdio server; point your MCP client at this command
 
 ## How it works
 
-There is no database or API behind the site: a batch pipeline ([pncp-price-check](https://github.com/vinicius-carv/pncp-price-check)) builds static JSON about once a week. This server reads the same files (`data/index.json`, `data/groups/<id>.json`, `data/meta.json`) and applies the same search and statistics as the site, so its numbers match what the site shows.
+There is no database or API behind the site: a batch pipeline ([pncp-price-check](https://github.com/vinicius-carv/pncp-price-check)) builds static JSON about once a week. This server reads the same files (`data/index.json`, `data/groups/<id>.json`, `data/meta.json`) and applies the same search and statistics as the site, so its numbers match what the site shows. With `since`, only the tool's numbers are filtered: the linked page always shows the full period.
 
 - **Statistics:** Tukey fences (1.5 × IQR) on log prices flag outliers; median and P25–P75 come from the remaining prices (linear quantiles). At least 3 purchases are needed. The method is explained in [Como calculamos](https://pncp.vinicius-carv.com.br/como-calculamos.html).
 - **HTTP:** 10 s timeout, up to 2 retries with backoff on network errors, 429 and 5xx, and requests serialized per host.
