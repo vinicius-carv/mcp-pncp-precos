@@ -101,7 +101,49 @@ describe("itemPrices", () => {
   it("unknown id returns found:false", async () => {
     expect(await itemPrices(setup().http, "ffffffffff")).toEqual({ found: false, id: "ffffffffff" });
   });
-  it.each([["../x", {}], ["00dcd8a9e6", { uf: "XX" }]])("rejects %s %o without a request", async (id, o) => {
+  it("since filters before the statistics", async () => {
+    const r = await itemPrices(setup().http, "00dcd8a9e6", { since: "2026-09-01" });
+    if (!r.found) throw new Error();
+    expect(r).toMatchObject({ since: "2026-09-01", excluded_unreadable_unit: 0 });
+    expect(r.brasil).toMatchObject({ enough_data: true, median: 26.9, purchases_used: 4, purchases_outside_range: 1 });
+    expect(r.purchases_by_uf.SP).toBe(1);
+  });
+  it("since that leaves too few purchases says so", async () => {
+    const r = await itemPrices(setup().http, "00dcd8a9e6", { since: "2026-10-01" });
+    expect(r.found && r.brasil).toMatchObject({ enough_data: false, purchases_found: 2 });
+  });
+  it("pages cover every purchase once", async () => {
+    const { http } = setup();
+    const page = async (offset: number) => {
+      const r = await itemPrices(http, "00dcd8a9e6", { offset, max_purchases: 10 });
+      if (!r.found || !r.brasil.enough_data) throw new Error();
+      return r.brasil;
+    };
+    const pages = [await page(0), await page(10), await page(20)];
+    expect(pages.map((p) => p.purchases!.length)).toEqual([10, 10, 4]);
+    expect(pages.map((p) => p.purchases_truncated)).toEqual([true, true, false]);
+    const all = await itemPrices(http, "00dcd8a9e6");
+    expect(pages.flatMap((p) => p.purchases!)).toEqual(all.found && all.brasil.enough_data && all.brasil.purchases);
+  });
+  it("omits original-price fields when the data has none", async () => {
+    const r = await itemPrices(setup().http, "00dcd8a9e6");
+    expect(r.found && r.brasil.enough_data && "orig_price" in r.brasil.purchases![0]!).toBe(false);
+  });
+  it("passes original-price fields through", async () => {
+    const g = JSON.parse(fx("group-00dcd8a9e6.json"));
+    for (const x of g.rows) Object.assign(x, { orig_price: 50, orig_unit: "CX 50", qty: 3, item_no: 7 });
+    const http = createHttp({ fetch: async () => new Response(JSON.stringify({ ...g, excluded_unparsed: 5 })), sleep: async () => {} });
+    const r = await itemPrices(http, "00dcd8a9e6");
+    if (!r.found || !r.brasil.enough_data) throw new Error();
+    expect(r.excluded_unreadable_unit).toBe(5);
+    expect(r.brasil.purchases![0]).toMatchObject({ orig_price: 50, orig_unit: "CX 50", qty: 3, item_no: 7 });
+  });
+  it.each([
+    ["../x", {}],
+    ["00dcd8a9e6", { uf: "XX" }],
+    ["00dcd8a9e6", { since: "2026-02-30" }],
+    ["00dcd8a9e6", { since: "01/09/2026" }],
+  ])("rejects %s %o without a request", async (id, o) => {
     const { http, fetch } = setup();
     await expect(itemPrices(http, id, o)).rejects.toThrow(InvalidInput);
     expect(fetch).not.toHaveBeenCalled();

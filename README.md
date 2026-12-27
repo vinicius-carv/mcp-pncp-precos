@@ -13,10 +13,10 @@ Brazilian buyers must justify estimated prices with market research (Lei 14.133/
 | Tool | What it does |
 |------|--------------|
 | `item_search` | Search item groups by words in Portuguese (accent- and case-insensitive; every word must match). Most purchases first. |
-| `item_prices` | Median, P25–P75 and period for one group, nationally and optionally for one `uf`; the purchases used and the outliers left out, each with its PNCP link. `sort`: `date_desc` (default), `date_asc`, `price_asc`, `price_desc`. |
+| `item_prices` | Median, P25–P75 and period for one group, nationally and optionally for one `uf`; the purchases used and the outliers left out, each with its PNCP link. `sort`: `date_desc` (default), `date_asc`, `price_asc`, `price_desc`. `since` (`YYYY-MM-DD`, inclusive) keeps only purchases from that date on, before the statistics. `max_purchases` (default 50, up to 500) and `offset` page through the lists. |
 | `dataset_info` | When the data was generated and the purchase-date window it covers. |
 
-Prices are in BRL per base unit (unit, kg or litre, given in `unit`). An unknown id returns `{"found": false, "id": "..."}`, not an error. A state with too few purchases returns `enough_data: false` with the purchases found.
+Prices are in BRL per base unit (unit, kg or litre, given in `unit`). An unknown id returns `{"found": false, "id": "..."}`, not an error. A state with too few purchases returns `enough_data: false` with the purchases found. When the data has them, purchases also carry `orig_price`, `orig_unit`, `qty` and `item_no` (the purchase as published), and `excluded_unreadable_unit` counts the purchases left out of the whole group because their unit could not be read (`since` and `uf` do not change it; 0 if the data does not say).
 
 ### Examples
 

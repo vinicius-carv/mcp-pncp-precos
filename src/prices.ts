@@ -36,6 +36,11 @@ export interface Purchase {
   date: string;
   description: string | null;
   pncp_url: string;
+  // Original purchase as published; absent in older data.
+  orig_price?: number;
+  orig_unit?: string;
+  qty?: number;
+  item_no?: number;
 }
 interface Group {
   id: string;
@@ -45,6 +50,7 @@ interface Group {
   unit_label: string | null;
   uncertain: boolean;
   rows: Purchase[];
+  excluded_unparsed?: number;
 }
 
 async function getJson<T>(http: Http, path: string, what: string): Promise<T | null> {
@@ -129,6 +135,8 @@ export interface PricesOptions {
   sort?: "date_desc" | "date_asc" | "price_asc" | "price_desc";
   include_purchases?: boolean;
   max_purchases?: number;
+  since?: string;
+  offset?: number;
 }
 const SORTS = {
   date_desc: (a: Purchase, b: Purchase) => b.date.localeCompare(a.date),
@@ -140,8 +148,8 @@ const SORTS = {
 type Cmp = (a: Purchase, b: Purchase) => number;
 
 // Stats use the file order (outlier indexes refer to it); only the listed purchases are sorted.
-function summary(rows: Purchase[], cmp: Cmp, withPurchases: boolean, max: number) {
-  const list = (r: Purchase[]) => [...r].sort(cmp).slice(0, max);
+function summary(rows: Purchase[], cmp: Cmp, withPurchases: boolean, max: number, offset: number) {
+  const list = (r: Purchase[]) => [...r].sort(cmp).slice(offset, offset + max);
   const s = priceStats(rows.map((r) => r.price));
   if (!s) {
     return {
@@ -166,8 +174,9 @@ function summary(rows: Purchase[], cmp: Cmp, withPurchases: boolean, max: number
     date_to: dates.at(-1),
     ...(withPurchases && {
       purchases: list(used),
-      purchases_truncated: used.length > max,
+      purchases_truncated: used.length > offset + max,
       outside_range: list(outliers),
+      outside_range_truncated: outliers.length > offset + max,
     }),
   };
 }
@@ -176,13 +185,21 @@ export async function itemPrices(http: Http, id: string, o: PricesOptions = {}) 
   if (!/^[0-9a-f]{10}$/.test(id)) throw new InvalidInput(`invalid id: ${id} (use the 10-character id from item_search)`);
   const uf = o.uf?.trim().toUpperCase();
   if (uf && !UFS.includes(uf)) throw new InvalidInput(`invalid UF: ${o.uf}`);
+  const { since } = o;
+  // Date rolls 2026-02-30 over to March, so require an exact round-trip.
+  if (since !== undefined) {
+    const d = new Date(since);
+    if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== since)
+      throw new InvalidInput(`invalid since: ${since} (use YYYY-MM-DD)`);
+  }
   const g = await getJson<Group>(http, `data/groups/${id}.json`, "item");
   if (!g) return { found: false, id };
   const withP = o.include_purchases ?? true;
   const max = Math.min(Math.max(1, o.max_purchases ?? 50), 500);
-  const sum = (rows: Purchase[]) => summary(rows, SORTS[o.sort ?? "date_desc"], withP, max);
+  const sum = (rows: Purchase[]) => summary(rows, SORTS[o.sort ?? "date_desc"], withP, max, o.offset ?? 0);
+  const rows = since === undefined ? g.rows : g.rows.filter((r) => r.date >= since);
   const counts: Record<string, number> = {};
-  for (const r of g.rows) if (r.uf) counts[r.uf] = (counts[r.uf] ?? 0) + 1;
+  for (const r of rows) if (r.uf) counts[r.uf] = (counts[r.uf] ?? 0) + 1;
   return {
     found: true,
     id: g.id,
@@ -192,9 +209,11 @@ export async function itemPrices(http: Http, id: string, o: PricesOptions = {}) 
     currency: "BRL",
     uncertain_grouping: g.uncertain,
     url: `${SITE}/item.html?id=${g.id}${uf ? `&uf=${uf}` : ""}`,
+    ...(since !== undefined && { since }),
+    excluded_unreadable_unit: g.excluded_unparsed ?? 0,
     purchases_by_uf: counts,
-    brasil: sum(g.rows),
-    ...(uf && { uf: { uf, ...sum(g.rows.filter((r) => r.uf === uf)) } }),
+    brasil: sum(rows),
+    ...(uf && { uf: { uf, ...sum(rows.filter((r) => r.uf === uf)) } }),
   };
 }
 

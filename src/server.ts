@@ -35,13 +35,15 @@ export function createServer(http: Http = createHttp()): McpServer {
     {
       title: "Reference price",
       description:
-        "Reference price for one item group, for price research under Lei 14.133 (art. 23): median and P25-P75 range per unit, period, and the source purchases (date, UF, agency, description, price, PNCP link). Outliers (Tukey fences on log price) are listed apart and left out of the range. Pass `uf` to also get that state's range.",
+        "Reference price for one item group, for price research under Lei 14.133 (art. 23): median and P25-P75 range per unit, period, and the source purchases (date, UF, agency, description, price, PNCP link). Outliers (Tukey fences on log price) are listed apart and left out of the range. Pass `uf` to also get that state's range, `since` to use only purchases from that date on, and `offset` to page through the listed purchases.",
       inputSchema: {
         id: z.string().regex(/^[0-9a-f]{10}$/).describe("10-character id from item_search"),
         uf: z.string().trim().length(2).optional().describe("two-letter state code, e.g. SP"),
         sort: z.enum(["date_desc", "date_asc", "price_asc", "price_desc"]).optional().describe("order of the listed purchases, default date_desc"),
         include_purchases: z.boolean().optional().describe("list the source purchases, default true"),
         max_purchases: z.number().int().min(1).max(500).optional().describe("max purchases listed per section, default 50"),
+        since: z.string().optional().describe("YYYY-MM-DD; only purchases on or after this date count, statistics included"),
+        offset: z.number().int().min(0).optional().describe("listed purchases to skip in each list, default 0"),
       },
       annotations: readOnly,
     },

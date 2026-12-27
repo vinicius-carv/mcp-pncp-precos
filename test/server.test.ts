@@ -32,6 +32,12 @@ describe("server (in-process)", async () => {
     expect(r.isError).toBe(true);
     expect(text(r)).toMatch(/invalid UF/);
   });
+
+  it.each([-1, 1.5])("rejects offset %s", async (offset) => {
+    const r = await client.callTool({ name: "item_prices", arguments: { id: "00dcd8a9e6", offset } });
+    expect(r.isError).toBe(true);
+    expect(text(r)).toMatch(/offset/);
+  });
 });
 
 describe("server (stdio process)", () => {

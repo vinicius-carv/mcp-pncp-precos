@@ -1,6 +1,6 @@
 {
   "name": "@vinicius-carv/mcp-pncp-precos",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for reference prices of common goods in Brazilian public purchases (PNCP, Lei 14.133)",
   "license": "MIT",
   "repository": {
